@@ -1,0 +1,48 @@
+using Terraria;
+using Microsoft.Xna.Framework;
+using Terraria.Audio;
+using Terraria.ModLoader.Utilities;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+using DivineRoot.Content.Projectiles;
+
+namespace DivineRoot.Content.Items.Weapons;
+
+public class GroomsOath : ModItem
+{
+	public override void SetStaticDefaults()
+	{
+		Item.staff[Type] = true;
+	}
+	public override void SetDefaults()
+	{
+		Item.damage = 48;
+		Item.DamageType = DamageClass.Magic;
+		Item.mana = 1;
+		Item.width = 58;
+		Item.height = 54;
+		Item.useTime = 60;
+		Item.useAnimation = 18;
+		Item.useStyle = ItemUseStyleID.Shoot;
+		Item.rare = ItemRarityID.Pink;
+		Item.noMelee = true;
+		Item.knockBack = 0f;
+		Item.shoot = ModContent.ProjectileType<GroomOathProjectile>();
+		Item.shootSpeed = 1f;
+		Item.autoReuse = true;
+	}
+	private SoundStyle throwSound = new("DivineRoot/Content/Audio/ice_throw_sfx");
+	public override bool Shoot(
+		Player player,
+		Terraria.DataStructures.EntitySource_ItemUse_WithAmmo source,
+		Vector2 position,
+		Vector2 velocity,
+		int type,
+		int damage,
+		float knockback)
+	{
+		SoundEngine.PlaySound(throwSound, player.position);
+		return true;
+	}
+}
