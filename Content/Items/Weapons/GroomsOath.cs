@@ -31,7 +31,14 @@ public class GroomsOath : ModItem
 		Item.shoot = ModContent.ProjectileType<GroomOathProjectile>();
 		Item.shootSpeed = 1f;
 		Item.autoReuse = true;
+		Item.scale = 0.5f;
+		//Item.TopLeft = new (-0.5f, -0.5f);
 	}
+
+    public override Vector2? HoldoutOffset()
+    {
+        return new Vector2(-4f, -4f);
+    }
 	private SoundStyle throwSound = new("DivineRoot/Content/Audio/ice_throw_sfx");
 	public override bool Shoot(
 		Player player,
