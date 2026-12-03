@@ -94,6 +94,7 @@ Mods: {
 			PrimordialDemonScytheCut.DisplayName: Primordial Demon Scythe Cut
 			GhostOfTheBrideProjectile.DisplayName: Ghost Of The Bride Projectile
 			GroomOathProjectile.DisplayName: Groom Oath Projectile
+			GroomOathHoldOut.DisplayName: Groom Oath Hold Out
 		}
 
 		Items: {

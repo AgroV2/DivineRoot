@@ -23,19 +23,15 @@ public class GroomsOath : ModItem
 		Item.height = 54;
 		Item.useTime = 60;
 		Item.useAnimation = 60;
-		Item.useStyle = ItemUseStyleID.Shoot;
+		Item.useStyle = ItemUseStyleID.HiddenAnimation;
 		Item.rare = ItemRarityID.Pink;
 		Item.noMelee = true;
 		Item.knockBack = 0f;
-		Item.shoot = ModContent.ProjectileType<GroomOathProjectile>();
+		Item.shoot = ModContent.ProjectileType<GroomOathHoldOut>();
 		Item.shootSpeed = 1f;
-        Item.UseSound = SoundID.Item28;
-        Item.autoReuse = true;
+		Item.UseSound = SoundID.Item28;
+		Item.noUseGraphic = true;
+		Item.autoReuse = true;
 		Item.scale = 0.5f;
 	}
-
-    public override Vector2? HoldoutOffset()
-    {
-        return new Vector2(-4f, -4f);
-    }
 }

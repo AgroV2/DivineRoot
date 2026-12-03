@@ -1,8 +1,11 @@
 using System;
 using Microsoft.Xna.Framework;
+using Terraria.GameContent;
+using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria.ModLoader.Assets;
 
 namespace DivineRoot.Content.Projectiles;
 
