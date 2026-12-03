@@ -95,6 +95,7 @@ Mods: {
 			GhostOfTheBrideProjectile.DisplayName: Ghost Of The Bride Projectile
 			GroomOathProjectile.DisplayName: Groom Oath Projectile
 			GroomOathHoldOut.DisplayName: Groom Oath Hold Out
+			BloodCandelabraSlash.DisplayName: Blood Candelabra Slash
 		}
 
 		Items: {
@@ -247,6 +248,16 @@ Mods: {
 				DisplayName: Grooms Oath
 				Tooltip: ""
 			}
+
+			CraterItem: {
+				Tooltip: ""
+				DisplayName: Crater Item
+			}
+
+			RaggedPoleItem: {
+				DisplayName: Ragged Pole Item
+				Tooltip: ""
+			}
 		}
 
 		Buffs: {
@@ -269,11 +280,23 @@ Mods: {
 				DisplayName: Demon Debuff
 				Description: Mods.DivineRoot.Buffs.DemonDebuff.Description
 			}
+
+			BurningWound: {
+				Description: Mods.DivineRoot.Buffs.BurningWound.Description
+				DisplayName: Burning Wound
+			}
+
+			Bleeding: {
+				Description: Mods.DivineRoot.Buffs.Bleeding.Description
+				DisplayName: Bleeding
+			}
 		}
 
 		Tiles: {
 			SisterStatue.DisplayName: Статуя Сестры
 			QueenStatueTotS.DisplayName: Статуя королевы
+			CraterTile.MapEntry: Crater Tile
+			RaggedPoleTile.MapEntry: Ragged Pole Tile
 		}
 
 		Biomes: {

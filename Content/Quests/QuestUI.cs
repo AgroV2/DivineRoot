@@ -35,11 +35,6 @@ namespace DivineRoot.Content.Quests
         private static bool pendingIsOffer;
         private static bool showQuestList;
 
-        
-        private static bool loggedLayerSetup;
-        private static int loggedTalkNpc = -1;
-        private static string loggedPendingSignature = "";
-        private static bool loggedHoverWithoutClick;
 
         private enum QuestChatAction
         {
@@ -67,12 +62,6 @@ namespace DivineRoot.Content.Quests
                     "DivineRoot: Quest Chat Clicks",
                     HandleChatClicksLayer,
                     InterfaceScaleType.UI));
-
-                if (!loggedLayerSetup)
-                {
-                    loggedLayerSetup = true;
-                    Log($"layers installed, vanilla chat layer index {chatIndex}");
-                }
             }
 
             int inventoryIndex = layers.FindIndex(layer => layer.Name == InventoryLayerName);
@@ -113,18 +102,12 @@ namespace DivineRoot.Content.Quests
             {
                 ResetPending();
                 showQuestList = false;
-                loggedTalkNpc = -1;
                 return;
             }
 
             if (!Main.playerInventory)
             {
                 showQuestList = false;
-            }
-
-            if (Main.LocalPlayer?.talkNPC < 0 && loggedTalkNpc != -1)
-            {
-                loggedTalkNpc = -1;
             }
         }
 
@@ -168,12 +151,6 @@ namespace DivineRoot.Content.Quests
                 ResetPending();
             }
 
-            if (loggedTalkNpc != talkNpc)
-            {
-                loggedTalkNpc = talkNpc;
-                Log($"talk target: {npc.GivenOrTypeName} (type {npc.type})");
-            }
-
             if (PlayerInput.IgnoreMouseInterface)
             {
                 return;
@@ -192,7 +169,6 @@ namespace DivineRoot.Content.Quests
 
             if (hovered < 0)
             {
-                loggedHoverWithoutClick = false;
                 return;
             }
 
@@ -200,19 +176,11 @@ namespace DivineRoot.Content.Quests
 
             if (!Main.mouseLeft || !Main.mouseLeftRelease)
             {
-                if (Main.mouseLeft && !loggedHoverWithoutClick)
-                {
-                    loggedHoverWithoutClick = true;
-                    Log($"hover '{buttons[hovered].Text}' but click already consumed (mouseLeft={Main.mouseLeft}, release={Main.mouseLeftRelease})");
-                }
-
                 return;
             }
 
-            loggedHoverWithoutClick = false;
             Main.mouseLeftRelease = false;
             Main.LocalPlayer.releaseUseItem = false;
-            Log($"click '{buttons[hovered].Text}' -> {buttons[hovered].Action}");
             ExecuteChatAction(npc, buttons[hovered].Action);
         }
 
@@ -273,7 +241,6 @@ namespace DivineRoot.Content.Quests
             QuestDefinition? quest = QuestRegistry.Find(pendingQuestId);
             if (quest == null)
             {
-                Log($"stale pending quest id '{pendingQuestId}', resetting");
                 ResetPending();
                 return;
             }
@@ -337,16 +304,6 @@ namespace DivineRoot.Content.Quests
                 }
 
                 AddChatButton(buttons, GetLabel("Button"), ref x, y, QuestChatAction.Open);
-            }
-
-            string signature = $"{npc.whoAmI}|{hasPending}|{pendingQuestId}|{pendingIsOffer}";
-            if (signature != loggedPendingSignature)
-            {
-                loggedPendingSignature = signature;
-                foreach ((string text, Rectangle rect, QuestChatAction action) in buttons)
-                {
-                    Log($"button '{text}' ({action}) at [{rect.X},{rect.Y} {rect.Width}x{rect.Height}]");
-                }
             }
 
             return buttons;
@@ -605,7 +562,6 @@ namespace DivineRoot.Content.Quests
                     Main.npcChatText = questPlayer.GetProgressText(active);
                 }
 
-                Log($"open line={line.Value}: active '{active.Id}', complete={questPlayer.IsComplete(active)}");
                 return;
             }
 
@@ -613,7 +569,6 @@ namespace DivineRoot.Content.Quests
             if (next == null)
             {
                 Main.npcChatText = GetLabel("AllComplete");
-                Log($"open line={line.Value}: all complete");
                 return;
             }
 
@@ -621,7 +576,6 @@ namespace DivineRoot.Content.Quests
             pendingQuestId = next.Id;
             pendingIsOffer = true;
             Main.npcChatText = questPlayer.GetOfferText(next);
-            Log($"open line={line.Value}: offering '{next.Id}'");
         }
 
         private static void AcceptPending(QuestDefinition quest)
@@ -630,7 +584,6 @@ namespace DivineRoot.Content.Quests
             questPlayer.AcceptQuest(quest);
             Main.npcChatText = questPlayer.GetAcceptedText(quest);
             ResetPending();
-            Log($"accepted '{quest.Id}'");
         }
 
         private static void TurnInPending(QuestDefinition quest)
@@ -640,28 +593,24 @@ namespace DivineRoot.Content.Quests
             {
                 Main.npcChatText = GetLabel("NotReady");
                 ResetPending();
-                Log($"turn-in '{quest.Id}' refused: not complete");
                 return;
             }
 
             questPlayer.CompleteQuest(quest);
             Main.npcChatText = questPlayer.GetCompletionText(quest);
             ResetPending();
-            Log($"turned in '{quest.Id}'");
         }
 
         private static void DeclinePending()
         {
             Main.npcChatText = GetLabel("Declined");
             ResetPending();
-            Log("declined offer");
         }
 
         private static void LaterPending()
         {
             Main.npcChatText = GetLabel("Later");
             ResetPending();
-            Log("postponed turn-in");
         }
 
         private static void ResetPending()
@@ -669,11 +618,6 @@ namespace DivineRoot.Content.Quests
             pendingNpc = -1;
             pendingQuestId = "";
             pendingIsOffer = false;
-        }
-
-        private static void Log(string message)
-        {
-            DivineRoot.Mod?.Logger.Debug($"[QuestUI] {message}");
         }
 
         private static QuestLine? GetQuestLine(NPC npc)

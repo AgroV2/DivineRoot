@@ -95,11 +95,11 @@ namespace DivineRoot.Content.Quests
             }
         }
 
-        /// <summary>
-        /// Начинает новую попытку челленджа: флаги предыдущих попыток
-        /// (урон, недособранный прогресс и т.п.) больше не учитываются.
-        /// Возвращает true, если сброшены «грязные» флаги прошлой попытки.
-        /// </summary>
+        
+        
+        
+        
+        
         public bool ResetAttempt(QuestDefinition quest)
         {
             bool hadFlags = false;
@@ -238,10 +238,7 @@ namespace DivineRoot.Content.Quests
 
             if (IsActive(QuestRegistry.ArmsQueenBee) && NPC.AnyNPCs(NPCID.QueenBee))
             {
-                if (flags.Add(QueenBeeHitFlag))
-                {
-                    DivineRoot.Mod?.Logger.Debug($"[QuestUI] queen bee fight: damage taken ({info.SourceDamage}), hit flag set");
-                }
+               flags.Add(QueenBeeHitFlag);
             }
 
             if (IsActive(QuestRegistry.ArmsEclipse) && Main.eclipse)

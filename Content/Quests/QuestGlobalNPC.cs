@@ -39,11 +39,7 @@ namespace DivineRoot.Content.Quests
                     continue;
                 }
 
-                bool hadStaleFlags = questPlayer.ResetAttempt(quest);
-                if (questPlayer.IsActive(quest))
-                {
-                    Log($"attempt reset for '{quest.Id}' (npc type {npc.type}): " + (hadStaleFlags ? "stale flags cleared" : "fresh attempt"));
-                }
+                questPlayer.ResetAttempt(quest);
             }
         }
 
@@ -71,18 +67,9 @@ namespace DivineRoot.Content.Quests
 
             if (npc.type == NPCID.QueenBee)
             {
-                if (!questPlayer.IsActive(QuestRegistry.ArmsQueenBee))
-                {
-                    Log("queen bee killed but ArmsQueenBee quest is not active");
-                }
-                else if (questPlayer.HasFlag(QuestPlayer.QueenBeeHitFlag))
-                {
-                    Log("queen bee killed but player took damage during the fight");
-                }
-                else
+                if (questPlayer.IsActive(QuestRegistry.ArmsQueenBee) && !questPlayer.HasFlag(QuestPlayer.QueenBeeHitFlag))
                 {
                     questPlayer.SetFlag(QuestPlayer.QueenBeeKillFlag);
-                    Log("queen bee killed without damage: kill flag set");
                 }
 
                 return;
@@ -105,11 +92,6 @@ namespace DivineRoot.Content.Quests
             {
                 questPlayer.AddProgress(QuestRegistry.GuideKills.Id, 1);
             }
-        }
-
-        private static void Log(string message)
-        {
-            DivineRoot.Mod?.Logger.Debug($"[QuestUI] {message}");
         }
 
         public override void ModifyShop(NPCShop shop)

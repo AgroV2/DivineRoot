@@ -14,14 +14,14 @@ namespace DivineRoot.Content.Quests
         public QuestLine Line { get; }
         public int Required { get; }
 
-        /// <summary>
-        /// Типы NPC, чей спавн начинает новую попытку челленджа (например, босс).
-        /// </summary>
+        
+        
+        
         public int[] AttemptSpawnNpcTypes { get; }
 
-        /// <summary>
-        /// Флаги попытки: сбрасываются при принятии квеста, спавне триггера и сдаче.
-        /// </summary>
+        
+        
+        
         public string[] AttemptFlags { get; }
 
         public QuestDefinition(string id, QuestLine line, int required, int[]? attemptSpawnNpcTypes = null, string[]? attemptFlags = null)
