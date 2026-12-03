@@ -32,14 +32,15 @@ public class GroomsOath : ModItem
 		Item.shootSpeed = 1f;
 		Item.autoReuse = true;
 		Item.scale = 0.5f;
-		//Item.TopLeft = new (-0.5f, -0.5f);
 	}
 
     public override Vector2? HoldoutOffset()
     {
         return new Vector2(-4f, -4f);
     }
-	private SoundStyle throwSound = new("DivineRoot/Content/Audio/ice_throw_sfx");
+
+	private SoundStyle throwSound = new("DivineRoot/Content/Audio/ice_throw_2_sfx");
+
 	public override bool Shoot(
 		Player player,
 		Terraria.DataStructures.EntitySource_ItemUse_WithAmmo source,
@@ -49,6 +50,7 @@ public class GroomsOath : ModItem
 		int damage,
 		float knockback)
 	{
+		throwSound.PitchVariance = 0.5f;
 		SoundEngine.PlaySound(throwSound, player.position);
 		return true;
 	}
