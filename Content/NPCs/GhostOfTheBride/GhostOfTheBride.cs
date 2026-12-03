@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Microsoft.Xna.Framework;
+using Terraria.GameContent.ItemDropRules;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -18,7 +19,7 @@ public class GhostOfTheBride : ModNPC
 		NPC.netAlways = true;
 	}
 
-	private SoundStyle throwSound = new ("DivineRoot/Content/Audio/ice_throw_sfx");
+	private SoundStyle throwSound = new("DivineRoot/Content/Audio/ice_throw_sfx");
 	public override string Texture => "DivineRoot/Content/NPCs/GhostOfTheBride/GhostOfTheBride";
 
 
@@ -138,6 +139,13 @@ public class GhostOfTheBride : ModNPC
 	{
 		target.AddBuff(BuffID.Frostburn, 60 * 10, false);
 	}
+	public override void ModifyNPCLoot(NPCLoot npcLoot)
+	{
+		npcLoot.Add(ItemDropRule.Common(
+			ModContent.ItemType<global::DivineRoot.Content.Items.Weapons.GroomsOath>(),
+			chanceDenominator: 1
+		));
+	}
 	public void BrideAI()
 	{
 		FindFrame(NPC.height);
@@ -158,7 +166,7 @@ public class GhostOfTheBride : ModNPC
 		{
 			int bounds = NPC.width / 2;
 			Vector2 offset = -dir * bounds;
-			Vector2 scythePos = new (
+			Vector2 scythePos = new(
 					offset.X + NPC.Center.X,
 					offset.Y + NPC.Center.Y
 					);
