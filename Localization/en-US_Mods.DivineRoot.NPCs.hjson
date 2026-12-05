@@ -1,0 +1,24 @@
+DollGuide: {
+	Census.SpawnCondition: Conditions unknown
+
+	TownNPCMood: {
+		Princess_LovesNPC: Мне нравится {NPCName}.
+		LikeNPC_Princess: Мне нравится {NPCName}.
+		HateCrowded: Я ненавижу, что тут людно.
+		DislikeCrowded: Мне не нравится, что тут людно.
+		LoveSpace: Мне нравится, как тут просторно.
+		FarFromHome: Я далеко от дома.
+		NoHome: Ужасно, что у меня нет дома.
+		Content: Я доволен.
+	}
+
+	DisplayName: Doll Guide
+}
+
+HarpyNoShots.DisplayName: Harpy No Shots
+CouncilOfSisters.DisplayName: Council Of Sisters
+MagicalPhaseDemonDebug.DisplayName: Magical Phase Demon Debug
+PrimordialDemon.DisplayName: Primordial Demon
+PrimordialDemonSphere.DisplayName: Primordial Demon Sphere
+
+GhostOfTheBride.DisplayName: Ghost Of The Bride

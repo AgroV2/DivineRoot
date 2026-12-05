@@ -1,0 +1,54 @@
+SantoAgony: {
+	DisplayName: Agony
+	Description: Blood magic drains life over time.
+}
+
+SkyNightSerpentBuff: {
+	DisplayName: Змей ночного неба
+	Description: Высматривает упавшие звезды
+}
+
+StarSnakeBuff: {
+	DisplayName: Star Snake Buff
+	Description: Mods.DivineRoot.Buffs.StarSnakeBuff.Description
+}
+
+SistersShriekDebuff: {
+	DisplayName: Sisters Shriek Debuff
+	Description: Mods.DivineRoot.Buffs.SistersShriekDebuff.Description
+}
+
+DemonDebuff: {
+	DisplayName: Demon Debuff
+	Description: Mods.DivineRoot.Buffs.DemonDebuff.Description
+}
+
+WayfarerWispsBuff: {
+	DisplayName: Wayfarer Wisps Buff
+	Description: Mods.DivineRoot.Buffs.WayfarerWispsBuff.Description
+}
+
+SemaBuff: {
+	DisplayName: Sema Buff
+	Description: Mods.DivineRoot.Buffs.SemaBuff.Description
+}
+
+CrimerianHydraBuff: {
+	DisplayName: Crimerian Hydra
+	Description: The clot follows you as long as a head remains
+}
+
+BoilingBlood: {
+	DisplayName: Boiling Blood
+	Description: Burns for 2 damage per second per stack, up to 10 stacks
+}
+
+BurningWound: {
+	DisplayName: Burning Wound
+	Description: Taking 10% more melee damage
+}
+
+Bleeding: {
+	DisplayName: Bleeding
+	Description: Losing 4 health per second
+}

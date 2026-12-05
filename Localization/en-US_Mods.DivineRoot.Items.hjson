@@ -1,0 +1,167 @@
+DivineRoot: {
+	DisplayName: DivineRoot
+	Tooltip: ""
+}
+
+ScreenClickDasher: {
+	DisplayName: Анальная пробка Алл-мера
+	Tooltip: Ебашит вперёд как цой в автобус, за 40 маны
+}
+
+BlackHarpyFeather: {
+	Tooltip: Перо выдранное из кожи чёрной гарпии, Материал
+	DisplayName: Перо чёрной гарпии
+}
+
+Svitok: {
+	DisplayName: Свиток сожжёной жертвы
+	Tooltip: Жертва уже принесена...
+}
+
+QuantumAnihilator: {
+	DisplayName: Квантовый анигилятор
+	Tooltip: ""
+}
+
+NpcExecutioner: {
+	DisplayName: РџСЂРёРіРѕРІРѕСЂ
+	Tooltip: РњРіРЅРѕРІРµРЅРЅРѕ СѓР±РёРІР°РµС‚ NPC РїРѕРґ РєСѓСЂСЃРѕСЂРѕРј
+}
+
+NaginataDR: {
+	Tooltip: ""
+	DisplayName: Нагината
+}
+
+Onigiri: {
+	Tooltip: ""
+	DisplayName: Онигири
+}
+
+Masakari: {
+	DisplayName: Масакари
+	Tooltip: ""
+}
+
+ScytheEdem: {
+	DisplayName: Коса Ветви Эдема
+	Tooltip: ""
+}
+
+TotSStructureDebugger: {
+	DisplayName: Tot S Structure Debugger
+	Tooltip: ""
+}
+
+SisterStatueItem: {
+	DisplayName: Статуя Сестры
+	Tooltip: ""
+}
+
+QueenStatueTotSItem: {
+	DisplayName: Статуя королевы
+	Tooltip: ""
+}
+
+RodEdem: {
+	DisplayName: Rod Edem
+	Tooltip: ""
+}
+
+RottenEggPetItem: {
+	DisplayName: Тухлое яйцо
+	Tooltip: Призывает питомца "Змей ночного неба"
+}
+
+SkyNightSerpentItem: {
+	DisplayName: Rotten Egg
+	Tooltip: Summons the "Serpent of the Night Sky" pet
+}
+
+StarSnakeItem: {
+	DisplayName: Star Snake Item
+	Tooltip: ""
+}
+
+samuraidodge: {
+	DisplayName: samuraidodge
+	Tooltip: ""
+}
+
+CopperMoneySafe: {
+	DisplayName: Copper Money Safe
+	Tooltip: ""
+}
+
+GoldMoneySafe: {
+	DisplayName: Gold Money Safe
+	Tooltip: ""
+}
+
+PlatinumMoneySafe: {
+	DisplayName: Platinum Money Safe
+	Tooltip: ""
+}
+
+SilverMoneySafe: {
+	DisplayName: Silver Money Safe
+	Tooltip: ""
+}
+
+DemonSpawner: {
+	DisplayName: Demon Spawner
+	Tooltip: ""
+}
+
+BloodBow: {
+	DisplayName: Blood Bow
+	Tooltip: ""
+}
+
+BloodCandelabra: {
+	DisplayName: Blood Candelabra
+	Tooltip:
+		'''
+		Unleashes a sharp, snappy swing
+		Swings alternate between downward and upward strikes
+		Left click: blood swing that inflicts Bleeding
+		Right click: fire swing that inflicts On Fire!
+		Striking an enemy afflicted with both debuffs consumes them
+		and inflicts a Burning Wound, which increases melee damage taken by 10%
+		'''
+}
+
+BloodSpike: {
+	DisplayName: Blood Spike
+	Tooltip: ""
+}
+
+SistersTail: {
+	DisplayName: Sisters Tail
+	Tooltip: ""
+}
+
+DemonCrossbow: {
+	Tooltip: ""
+	DisplayName: Demon Crossbow
+}
+
+SemaCollar: {
+	DisplayName: Sema Collar
+	Tooltip: ""
+}
+
+GroomsOath: {
+	DisplayName: Grooms Oath
+	Tooltip: ""
+}
+
+CraterItem: {
+	Tooltip: ""
+	DisplayName: Crater Item
+}
+
+RaggedPoleItem: {
+	DisplayName: Ragged Pole Item
+	Tooltip: ""
+}

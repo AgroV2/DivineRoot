@@ -1,16 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<!-- Import tModLoader mod properties -->
 	<Import Project="..\tModLoader.targets" />
 
-	<!-- General -->
 	<PropertyGroup>
-		
+		<AssemblyName>DivineRoot</AssemblyName>
+		<RootNamespace>DivineRoot</RootNamespace>
+		<Nullable>annotations</Nullable>
+		<DebugType>none</DebugType>
+		<DebugSymbols>false</DebugSymbols>
+		<GenerateDocumentationFile>false</GenerateDocumentationFile>
+		<PathMap>$(MSBuildProjectDirectory)=/DivineRoot</PathMap>
 	</PropertyGroup>
 
-	<!-- References -->
 	<ItemGroup>
-		
+		<Compile Remove="_Dev\InspectNPCLoader\**\*.cs" />
+		<EmbeddedResource Remove="_Dev\InspectNPCLoader\**\*" />
+		<None Remove="_Dev\InspectNPCLoader\**\*" />
+	</ItemGroup>
+
+	<ItemGroup Condition="Exists('$(LuminanceAssembly)')">
+		<Reference Include="Luminance" HintPath="$(LuminanceAssembly)" Private="false" />
 	</ItemGroup>
 
 </Project>

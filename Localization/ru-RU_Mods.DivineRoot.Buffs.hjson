@@ -1,0 +1,54 @@
+SantoAgony: {
+	DisplayName: Агония
+	Description: Магия крови постепенно отнимает здоровье.
+}
+
+SkyNightSerpentBuff: {
+	DisplayName: Змей ночного неба
+	Description: Высматривает упавшие звезды
+}
+
+StarSnakeBuff: {
+	// DisplayName: Star Snake Buff
+	// Description: Mods.DivineRoot.Buffs.StarSnakeBuff.Description
+}
+
+SistersShriekDebuff: {
+	// DisplayName: Sisters Shriek Debuff
+	// Description: Mods.DivineRoot.Buffs.SistersShriekDebuff.Description
+}
+
+DemonDebuff: {
+	// DisplayName: Demon Debuff
+	// Description: Mods.DivineRoot.Buffs.DemonDebuff.Description
+}
+
+WayfarerWispsBuff: {
+	// DisplayName: Wayfarer Wisps Buff
+	// Description: Mods.DivineRoot.Buffs.WayfarerWispsBuff.Description
+}
+
+SemaBuff: {
+	// DisplayName: Sema Buff
+	// Description: Mods.DivineRoot.Buffs.SemaBuff.Description
+}
+
+CrimerianHydraBuff: {
+	DisplayName: Кримерийская гидра
+	Description: Сгусток следует за вами, пока жива хотя бы одна голова
+}
+
+BoilingBlood: {
+	DisplayName: Кипящая кровь
+	Description: Наносит 2 урона в секунду за каждый заряд, до 10 зарядов
+}
+
+Bleeding: {
+	DisplayName: Кровотечение
+	Description: Теряет 4 здоровья в секунду
+}
+
+BurningWound: {
+	DisplayName: Обожжённая рана
+	Description: Получает на 10% больше урона в ближнем бою
+}

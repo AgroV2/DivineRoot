@@ -35,11 +35,9 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
             int rightStart = Main.maxTilesX - edgeWidth;
             bool isRightRegion = tileX >= rightStart;
             bool isLeftRegion = tileX < edgeWidth;
-            bool calamityLoaded = ModLoader.TryGetMod("CalamityMod", out _);
-
             return tileY >= Main.UnderworldLayer && tileY < Main.maxTilesY
                 && tileX >= 0 && tileX < Main.maxTilesX
-                && (isRightRegion || (!calamityLoaded && isLeftRegion));
+                && (isRightRegion || isLeftRegion);
         }
 
         public static bool IsInAshwood(int tileX, int tileY)
