@@ -120,7 +120,15 @@ BloodBow: {
 
 BloodCandelabra: {
 	DisplayName: Blood Candelabra
-	Tooltip: ""
+	Tooltip:
+		'''
+		Unleashes a sharp, snappy swing
+		Swings alternate between downward and upward strikes
+		Left click: blood swing that inflicts Bleeding
+		Right click: fire swing that inflicts On Fire!
+		Striking an enemy afflicted with both debuffs consumes them
+		and inflicts a Burning Wound, which increases melee damage taken by 10%
+		'''
 }
 
 BloodSpike: {
@@ -140,5 +148,20 @@ DemonCrossbow: {
 
 SemaCollar: {
 	DisplayName: Sema Collar
+	Tooltip: ""
+}
+
+GroomsOath: {
+	DisplayName: Grooms Oath
+	Tooltip: ""
+}
+
+CraterItem: {
+	Tooltip: ""
+	DisplayName: Crater Item
+}
+
+RaggedPoleItem: {
+	DisplayName: Ragged Pole Item
 	Tooltip: ""
 }

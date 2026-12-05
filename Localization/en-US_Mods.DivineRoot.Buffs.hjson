@@ -42,3 +42,13 @@ BoilingBlood: {
 	DisplayName: Boiling Blood
 	Description: Burns for 2 damage per second per stack, up to 10 stacks
 }
+
+BurningWound: {
+	DisplayName: Burning Wound
+	Description: Taking 10% more melee damage
+}
+
+Bleeding: {
+	DisplayName: Bleeding
+	Description: Losing 4 health per second
+}

@@ -1,118 +1,73 @@
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Microsoft.Xna.Framework;
+using DivineRoot.Content.Projectiles;
 
 namespace DivineRoot.Content.Items.Weapons
 {
     public class BloodCandelabra : ModItem
     {
+        
+        public int attackType = 0;
+        public int comboExpireTimer = 0;
+
+        public override void SetStaticDefaults()
+        {
+            Main.RegisterItemAnimation(Type, new DrawAnimationVertical(6, 8));
+        }
+
         public override void SetDefaults()
         {
             Item.damage = 45;
             Item.DamageType = DamageClass.Melee;
             Item.width = 40;
             Item.height = 40;
-            Item.useTime = 25;
-            Item.useAnimation = 25;
-            Item.useStyle = ItemUseStyleID.Swing;
+            Item.useTime = 20;
+            Item.useAnimation = 20;
+            Item.useStyle = ItemUseStyleID.Shoot;
             Item.knockBack = 5f;
             Item.value = Item.sellPrice(gold: 3);
             Item.rare = ItemRarityID.Pink;
-            Item.UseSound = SoundID.Item1;
             Item.autoReuse = true;
-        }
-public override string Texture => "DivineRoot/Content/Items/Food/Onigiri";
 
-        public override void MeleeEffects(Player player, Rectangle hitbox)
-        {
-            
-            if (Main.rand.NextBool(2))
-            {
-                Vector2 pos = new Vector2(
-                    Main.rand.Next(hitbox.X, hitbox.X + hitbox.Width),
-                    Main.rand.Next(hitbox.Y, hitbox.Y + hitbox.Height)
-                );
-                
-                Dust blood = Dust.NewDustDirect(pos, 4, 4, DustID.Blood);
-                blood.noGravity = true;
-                blood.velocity *= 0.5f;
-                blood.scale = Main.rand.NextFloat(0.8f, 1.3f);
-            }
             
             
-            if (Main.rand.NextBool(1))
-            {
-                Vector2 tipPos = GetTipPosition(player, hitbox);
-                
-                
-                Dust fire = Dust.NewDustDirect(tipPos, 8, 8, DustID.Torch);
-                fire.noGravity = true;
-                fire.velocity = new Vector2(Main.rand.NextFloat(-1f, 1f), Main.rand.NextFloat(-2f, -0.5f));
-                fire.scale = Main.rand.NextFloat(1.2f, 1.8f);
-                
-                
-                if (Main.rand.NextBool(3))
-                {
-                    Dust spark = Dust.NewDustDirect(tipPos, 4, 4, DustID.Flare);
-                    spark.noGravity = true;
-                    spark.velocity = Main.rand.NextVector2Circular(2f, 2f);
-                    spark.scale = Main.rand.NextFloat(0.5f, 0.8f);
-                }
-            }
             
             
-            if (Main.rand.NextBool(4))
-            {
-                Vector2 tipPos = GetTipPosition(player, hitbox);
-                Dust smoke = Dust.NewDustDirect(tipPos, 6, 6, DustID.Smoke);
-                smoke.noGravity = true;
-                smoke.velocity = new Vector2(Main.rand.NextFloat(-0.5f, 0.5f), Main.rand.NextFloat(-1f, -0.3f));
-                smoke.scale = Main.rand.NextFloat(0.6f, 1f);
-                smoke.alpha = 100;
-            }
+            Item.noMelee = true;
+            Item.noUseGraphic = true;
+            Item.shoot = ModContent.ProjectileType<BloodCandelabraSlash>();
+            Item.shootSpeed = 0f;
         }
+
         
-        private Vector2 GetTipPosition(Player player, Rectangle hitbox)
+        public override bool AltFunctionUse(Player player) => true;
+
+        public override void UpdateInventory(Player player)
         {
-            
-            Vector2 center = hitbox.Center.ToVector2();
-            Vector2 toPlayer = player.Center - center;
-            Vector2 tipOffset = -toPlayer.SafeNormalize(Vector2.Zero) * 20f;
-            
-            return center + tipOffset + Main.rand.NextVector2Circular(6f, 6f);
+            if (comboExpireTimer++ >= 120)
+                attackType = 0;
         }
 
-        public override void OnHitNPC(Player player, NPC target, NPC.HitInfo hit, int damageDone)
+        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
             
-            target.AddBuff(BuffID.OnFire, 180);
+            float mode = (player.altFunctionUse == 2 ? 1f : 0f) + attackType * 2f;
+
             
-            
-            for (int i = 0; i < 8; i++)
-            {
-                Vector2 vel = Main.rand.NextVector2Circular(5f, 5f);
-                Dust blood = Dust.NewDustDirect(target.Center, 10, 10, DustID.Blood, vel.X, vel.Y);
-                blood.noGravity = Main.rand.NextBool(3);
-                blood.scale = Main.rand.NextFloat(1f, 1.5f);
-            }
-            
-            for (int i = 0; i < 6; i++)
-            {
-                Vector2 vel = Main.rand.NextVector2Circular(4f, 4f);
-                Dust fire = Dust.NewDustDirect(target.Center, 8, 8, DustID.Torch, vel.X, vel.Y);
-                fire.noGravity = true;
-                fire.scale = Main.rand.NextFloat(1.2f, 1.8f);
-            }
-            
-            
-            for (int i = 0; i < 4; i++)
-            {
-                Dust flare = Dust.NewDustDirect(target.Center, 6, 6, DustID.Flare);
-                flare.noGravity = true;
-                flare.velocity = Main.rand.NextVector2Circular(6f, 6f);
-                flare.scale = Main.rand.NextFloat(0.8f, 1.2f);
-            }
+            float startAngle;
+            if (attackType == 0)
+                startAngle = player.direction == 1 ? -MathHelper.Pi * 0.75f : MathHelper.Pi * 1.75f;
+            else
+                startAngle = player.direction == 1 ? MathHelper.Pi * 0.75f : MathHelper.Pi * 0.25f;
+
+            Projectile.NewProjectile(source, player.Center, Vector2.Zero, type, damage, knockback, player.whoAmI, mode, startAngle, player.direction);
+
+            attackType = (attackType + 1) % 2;
+            comboExpireTimer = 0;
+            return false;
         }
 
         public override void AddRecipes()

@@ -1,0 +1,94 @@
+Button: Quests
+ListTitle: Quests
+CompletedCount: Completed: {0}/{1}
+Reward: Reward
+Accepted: Quest accepted.
+TurnedIn: Quest turned in.
+ReadyToTurnIn: Ready to turn in
+InProgress: In progress
+NoQuests: I don't have any quests for you right now.
+AllComplete: You have completed all of my quests.
+NoActive: No active quests.
+NotReady: You haven't finished that quest yet.
+Declined: Maybe another time.
+Later: Maybe later.
+Accept: Accept
+Decline: Decline
+TurnIn: Turn in
+
+Line: {
+	Guide: Guide
+	ArmsDealer: Arms Dealer
+}
+
+Condition: {
+	MeteorShot: After surviving a Blood Moon
+	Beenade: After defeating the Queen Bee without taking damage
+}
+
+GuideWood: {
+	Title: Wood for the Guide
+	Description: The Guide needs some wood for his projects.
+	Objective: Collect wood ({0}/{1})
+	Reward: 20 silver coins
+}
+
+GuideKills: {
+	Title: Dangerous Neighborhood
+	Description: The Guide wants you to thin out the local monsters.
+	Objective: Defeat enemies ({0}/{1})
+	Reward: 20 Lesser Healing Potions
+}
+
+GuideKingSlime: {
+	Title: The Slime King
+	Description: The Guide wants proof that the Slime King has been defeated.
+	Objective: Defeat King Slime
+	Reward: 20 gold coins
+}
+
+GuideUnderworld: {
+	Title: Underworld Expedition
+	Description: The Guide wants you to spend some time in the Underworld.
+	Objective: Spend time in the Underworld ({0}/{1} minutes)
+	Reward: 5 Obsidian Skin Potions
+}
+
+GuideHellstone: {
+	Title: Hellstone Research
+	Description: The Guide needs Hellstone Bars for his research.
+	Objective: Deliver Hellstone Bars ({0}/{1})
+	Reward: 10 gold coins
+}
+
+ArmsBloodMoon: {
+	Title: Blood Moon Survival
+	Description: The Arms Dealer wants to see if you can survive a Blood Moon.
+	Objective: Survive a Blood Moon without dying
+	Reward: Meteor Shots sold by the Arms Dealer
+	Survived: You survived the Blood Moon.
+	Died: You died during the Blood Moon.
+}
+
+ArmsDamage: {
+	Title: Firepower Test
+	Description: The Arms Dealer wants to see what you are capable of.
+	Objective: Deal damage to enemies ({0}/{1})
+	Reward: A 50% discount for one day and a permanent 20% discount
+}
+
+ArmsQueenBee: {
+	Title: Queen Bee Challenge
+	Description: The Arms Dealer wants you to defeat the Queen Bee without getting hit.
+	Objective: Defeat the Queen Bee without taking damage
+	Reward: Beenades sold by the Arms Dealer
+	Hit: You took damage during the fight.
+}
+
+ArmsEclipse: {
+	Title: Eclipse Trial
+	Description: The Arms Dealer wants to see how you handle a Solar Eclipse.
+	Objective: Survive a Solar Eclipse without taking damage and deal damage ({0}/{1})
+	Reward: Permanently gain a 20% chance to not consume ammo
+	Hit: You took damage during the eclipse.
+}

@@ -42,3 +42,13 @@ BoilingBlood: {
 	DisplayName: Кипящая кровь
 	Description: Наносит 2 урона в секунду за каждый заряд, до 10 зарядов
 }
+
+Bleeding: {
+	DisplayName: Кровотечение
+	Description: Теряет 4 здоровья в секунду
+}
+
+BurningWound: {
+	DisplayName: Обожжённая рана
+	Description: Получает на 10% больше урона в ближнем бою
+}
