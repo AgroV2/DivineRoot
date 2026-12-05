@@ -1,0 +1,24 @@
+BrambleBell: {
+	DisplayName: Bramble Bell
+	Tooltip: ""
+}
+
+HiddsCrook: {
+	DisplayName: Hidd's Crook
+	Tooltip: ""
+}
+
+CurlwoodSlinger: {
+	DisplayName: Curlwood Slinger
+	Tooltip: ""
+}
+
+Guidelight: {
+	DisplayName: Guidelight
+	Tooltip: ""
+}
+
+WayfarerWisps: {
+	DisplayName: Wayfarer Wisps
+	Tooltip: ""
+}

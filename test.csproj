@@ -18,4 +18,8 @@
 		<None Remove="_Dev\InspectNPCLoader\**\*" />
 	</ItemGroup>
 
+	<ItemGroup Condition="Exists('$(LuminanceAssembly)')">
+		<Reference Include="Luminance" HintPath="$(LuminanceAssembly)" Private="false" />
+	</ItemGroup>
+
 </Project>

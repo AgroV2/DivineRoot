@@ -1,0 +1,31 @@
+NpcTankConfig: {
+	TownNpcLifeMax: {
+		// Tooltip: ""
+		// Label: Town Npc Life Max
+	}
+
+	EnableTownNpcHugeHP: {
+		// Tooltip: ""
+		// Label: Enable Town Npc Huge H P
+	}
+
+	// DisplayName: Npc Tank Config
+}
+
+VisualFilterConfig: {
+	// DisplayName: Фильтр
+
+	EnableGlobalRetroFilter: {
+		// Label: Включить фильтр
+		// Tooltip: Накладывает приглушённый сиренево-серый фильтр на весь экран игры.
+	}
+}
+
+CustomMusicConfig: {
+	CustomMusic: {
+		// Tooltip: ""
+		// Label: Custom Music
+	}
+
+	// DisplayName: Custom Music Config
+}
