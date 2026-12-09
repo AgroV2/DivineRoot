@@ -33,7 +33,6 @@ SkyNightSerpentPetProjectile.DisplayName: Змей ночного неба
 // SistersTailProjectile.DisplayName: Sisters Tail Projectile
 // SistersTailSplashProjectile.DisplayName: Sisters Tail Splash Projectile
 // PrimordialDemonLaser.DisplayName: Primordial Demon Laser
-// PrimordialDemonCrossLaser.DisplayName: Primordial Demon Cross Laser
 // PrimordialDemonSphereProj.DisplayName: Primordial Demon Sphere Proj
 // PrimordialDemonScythe.DisplayName: Primordial Demon Scythe
 // PrimordialDemonScytheCut.DisplayName: Primordial Demon Scythe Cut
@@ -62,5 +61,8 @@ SkyNightSerpentPetProjectile.DisplayName: Змей ночного неба
 CrimerianHydraHead.DisplayName: Голова кримерийской гидры
 BloodBrimstoneOrb.DisplayName: Багровый сгусток
 // BloomreaverLivingBlade.DisplayName: Bloomreaver Living Blade
-
+// PrimordialDemonClaw.DisplayName: Primordial Demon Claw
+// GhostOfTheBrideProjectile.DisplayName: Ghost Of The Bride Projectile
+// GroomOathProjectile.DisplayName: Groom Oath Projectile
+// GroomOathHoldOut.DisplayName: Groom Oath Hold Out
 BloodCandelabraSlash.DisplayName: Кровавый канделябр
