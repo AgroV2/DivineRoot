@@ -21,3 +21,7 @@ MagicalPhaseDemonDebug.DisplayName: Magical Phase Demon Debug
 PrimordialDemon.DisplayName: Primordial Demon
 PrimordialDemonSphere.DisplayName: Primordial Demon Sphere
 GhostOfTheBride.DisplayName: Ghost Of The Bride
+Hidd.DisplayName: Hidd
+Hidd.SinglePlayerOnly: available in single-player worlds
+Hidd.NoArena: find an open area to summon hidd
+HiddSprout.DisplayName: Hidd's Sprout

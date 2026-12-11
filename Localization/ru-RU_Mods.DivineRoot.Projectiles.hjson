@@ -49,6 +49,9 @@ SkyNightSerpentPetProjectile.DisplayName: Змей ночного неба
 // BrambleBellHoldout.DisplayName: Bramble Bell Holdout
 // HiddCrookImpact.DisplayName: Hidd Crook Impact
 // HiddCrookHoldout.DisplayName: Hidd Crook Holdout
+HiddEcho.DisplayName: Двойник Хидда
+HiddBurst.DisplayName: Вспышка Хидда
+HiddHomingMote.DisplayName: Частица Хидда
 // SemaPet.DisplayName: Sema Pet
 // KnellHammer.DisplayName: Knell Hammer
 // KnellScrew.DisplayName: Knell Screw

@@ -21,3 +21,7 @@ DollGuide: {
 PrimordialDemon.DisplayName: Первородный Демон
 // PrimordialDemonSphere.DisplayName: Primordial Demon Sphere
 // GhostOfTheBride.DisplayName: Ghost Of The Bride
+Hidd.DisplayName: Хидд
+Hidd.SinglePlayerOnly: доступно в одиночной игре
+Hidd.NoArena: нужна открытая площадка для призыва
+HiddSprout.DisplayName: Росток Хидда
