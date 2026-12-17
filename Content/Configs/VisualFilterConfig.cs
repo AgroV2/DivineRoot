@@ -10,6 +10,9 @@ namespace DivineRoot.Content.Configs
 
         [DefaultValue(true)]
         public bool EnableGlobalRetroFilter;
+
+        [DefaultValue(true)]
+        public bool EnableAshwoodYellowFilter;
     }
 
     public class CustomMusicConfig : ModConfig

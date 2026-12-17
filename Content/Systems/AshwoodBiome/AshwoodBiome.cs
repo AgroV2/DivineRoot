@@ -4,8 +4,8 @@ using Terraria.ModLoader;
 
 namespace DivineRoot.Content.Systems.AshwoodBiome
 {
-    
-    
+
+
     public class AshwoodBiome : ModBiome
     {
         public override int Music => -1;

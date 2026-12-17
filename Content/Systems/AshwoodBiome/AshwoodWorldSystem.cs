@@ -8,25 +8,30 @@ using System.IO;
 
 namespace DivineRoot.Content.Systems.AshwoodBiome
 {
-    
+
     public class AshwoodWorldSystem : ModSystem
     {
-        
+
         public static HashSet<Point16> AshwoodTiles = new HashSet<Point16>();
+
+        public static int AshwoodSide = -1;
 
         public override void OnWorldLoad()
         {
             AshwoodTiles = new HashSet<Point16>();
+            AshwoodSide = -1;
         }
 
         public override void OnWorldUnload()
         {
             AshwoodTiles = new HashSet<Point16>();
+            AshwoodSide = -1;
         }
 
         public override void ClearWorld()
         {
             AshwoodTiles = new HashSet<Point16>();
+            AshwoodSide = -1;
         }
 
         public static bool IsInAshwoodRegion(int tileX, int tileY)
@@ -35,9 +40,12 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
             int rightStart = Main.maxTilesX - edgeWidth;
             bool isRightRegion = tileX >= rightStart;
             bool isLeftRegion = tileX < edgeWidth;
+            bool inEdge = AshwoodSide < 0
+                ? (isRightRegion || isLeftRegion)
+                : (AshwoodSide == 0 ? isLeftRegion : isRightRegion);
             return tileY >= Main.UnderworldLayer && tileY < Main.maxTilesY
                 && tileX >= 0 && tileX < Main.maxTilesX
-                && (isRightRegion || isLeftRegion);
+                && inEdge;
         }
 
         public static bool IsInAshwood(int tileX, int tileY)
@@ -56,11 +64,13 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
             }
             tag["ashwoodX"] = xs;
             tag["ashwoodY"] = ys;
+            tag["ashwoodSide"] = AshwoodSide;
         }
 
         public override void LoadWorldData(TagCompound tag)
         {
             AshwoodTiles = new HashSet<Point16>();
+            AshwoodSide = tag.ContainsKey("ashwoodSide") ? tag.GetInt("ashwoodSide") : -1;
             if (!tag.ContainsKey("ashwoodX") || !tag.ContainsKey("ashwoodY"))
                 return;
 
@@ -75,6 +85,7 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
 
         public override void NetSend(BinaryWriter writer)
         {
+            writer.Write(AshwoodSide);
             writer.Write(AshwoodTiles.Count);
             foreach (Point16 p in AshwoodTiles)
             {
@@ -85,6 +96,7 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
 
         public override void NetReceive(BinaryReader reader)
         {
+            AshwoodSide = reader.ReadInt32();
             AshwoodTiles = new HashSet<Point16>();
             int count = reader.ReadInt32();
             for (int i = 0; i < count; i++)
@@ -97,7 +109,7 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
 
         public override void ModifyWorldGenTasks(List<GenPass> tasks, ref double totalWeight)
         {
-            
+
             int index = tasks.FindIndex(pass => pass.Name == "Final Cleanup");
             if (index < 0)
                 index = tasks.Count - 1;

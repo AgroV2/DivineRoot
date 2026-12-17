@@ -19,6 +19,11 @@ VisualFilterConfig: {
 		// Label: Включить фильтр
 		// Tooltip: Накладывает приглушённый сиренево-серый фильтр на весь экран игры.
 	}
+
+	EnableAshwoodYellowFilter: {
+		// Label: Enable Ashwood Yellow Filter
+		// Tooltip: ""
+	}
 }
 
 CustomMusicConfig: {

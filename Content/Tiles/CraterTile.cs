@@ -63,13 +63,15 @@ namespace DivineRoot.Content.Tiles
 			"........#####################...............................###################...."
 		};
 
-		private Asset<Texture2D> glowTexture;
+		internal static Asset<Texture2D> GlowTexture;
 
 		public override void SetStaticDefaults() {
 			Main.tileFrameImportant[Type] = true;
 			Main.tileNoAttach[Type] = true;
 			Main.tileLavaDeath[Type] = false;
 			Main.tileLighted[Type] = true;
+
+			TileID.Sets.DrawsWalls[Type] = true;
 
 			TileID.Sets.DisableSmartCursor[Type] = true;
 
@@ -95,7 +97,7 @@ namespace DivineRoot.Content.Tiles
 			AddMapEntry(new Color(160, 45, 15), CreateMapEntryName());
 
 			if (!Main.dedServ) {
-				glowTexture = ModContent.Request<Texture2D>(Texture + "_Glow");
+				GlowTexture = ModContent.Request<Texture2D>(Texture + "_Glow");
 			}
 		}
 				public class CraterGroundProtection : GlobalTile
@@ -124,6 +126,10 @@ namespace DivineRoot.Content.Tiles
 			return false;
 		}
 
+		public override bool PreDraw(int i, int j, SpriteBatch spriteBatch) {
+			return false;
+		}
+
 		public override void NumDust(int i, int j, bool fail, ref int num) {
 			num = fail ? 1 : 3;
 		}
@@ -138,27 +144,15 @@ namespace DivineRoot.Content.Tiles
 			b = 0.04f * pulse;
 		}
 
-		public override void DrawEffects(int i, int j, SpriteBatch spriteBatch, ref TileDrawInfo drawData) {
-			if (!Main.gamePaused && Main.instance.IsActive && IsGlowingCell(drawData.tileCache) && Main.rand.NextBool(600)) {
-				Dust dust = Dust.NewDustDirect(new Vector2(i * 16, j * 16), 16, 16, DustID.Torch, 0f, -1.5f, 100, default, 1.1f);
-				dust.noGravity = true;
-				dust.velocity *= 0.4f;
-				dust.velocity.Y -= 0.8f;
-			}
-		}
-
 		public override void PostDraw(int i, int j, SpriteBatch spriteBatch) {
-			Tile tile = Main.tile[i, j];
-			if (glowTexture == null || !TileDrawing.IsVisible(tile))
+			if (Main.gamePaused || !Main.instance.IsActive
+				|| !IsGlowingCell(Main.tile[i, j]) || !Main.rand.NextBool(600))
 				return;
 
-			Vector2 zero = Main.drawToScreen ? Vector2.Zero : new Vector2(Main.offScreenRange);
-			int yOffset = TileObjectData.GetTileData(tile)?.DrawYOffset ?? 0;
-			Vector2 position = new Vector2(i * 16 - (int)Main.screenPosition.X, j * 16 - (int)Main.screenPosition.Y + yOffset) + zero;
-			Rectangle frame = new Rectangle(tile.TileFrameX, tile.TileFrameY, 16, 16);
-
-			float pulse = 0.8f + 0.2f * (float)System.Math.Sin(Main.GlobalTimeWrappedHourly * 2f + i * 0.7f + j * 0.3f);
-			spriteBatch.Draw(glowTexture.Value, position, frame, Color.White * pulse, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+			Dust dust = Dust.NewDustDirect(new Vector2(i * 16, j * 16), 16, 16, DustID.Torch, 0f, -1.5f, 100, default, 1.1f);
+			dust.noGravity = true;
+			dust.velocity *= 0.4f;
+			dust.velocity.Y -= 0.8f;
 		}
 	}
 }
