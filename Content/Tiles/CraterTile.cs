@@ -123,7 +123,19 @@ namespace DivineRoot.Content.Tiles
 			return cy >= 0 && cy < LightMask.Length && cx >= 0 && cx < LightMask[cy].Length && LightMask[cy][cx] == '#';
 		}
 
+		public override bool CanKillTile(int i, int j, ref bool blockDamaged) {
+			return false;
+		}
+
+		public override void KillTile(int i, int j, ref bool fail, ref bool effectOnly, ref bool noItem) {
+			fail = true;
+		}
+
 		public override bool CanExplode(int i, int j) {
+			return false;
+		}
+
+		public override bool CanDrop(int i, int j) {
 			return false;
 		}
 

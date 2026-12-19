@@ -8,6 +8,7 @@ using Terraria.WorldBuilding;
 using Terraria.DataStructures;
 using Terraria.Utilities;
 using StructureHelper.API;
+using DivineRoot.Content.Tiles;
 
 namespace DivineRoot.Content.Systems.AshwoodBiome
 {
@@ -24,6 +25,7 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
             int side = WorldGen.genRand.Next(2);
             AshwoodWorldSystem.AshwoodSide = side;
             List<Point16> floor = GenerateAshwoodTerrain(side);
+            List<LavaRiver> lavaRivers = FindLavaRivers(side);
             progress.Set(0.75f);
             progress.Message = "Ashwood: crater and descent";
             List<Rectangle> crater = PlaceKratir(floor, side);
@@ -34,6 +36,8 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
             RemoveUnsupportedVegetation(side);
             RemoveVanillaAshVegetation(side);
             RemoveAshwoodObsidianChests(side);
+            progress.Message = "Ashwood: ashland ruins";
+            PlaceAshlands(lavaRivers, crater, side);
             progress.Set(1f);
         }
 
@@ -293,6 +297,8 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
                 DecorateCaverns(left, right, top, floors, seed);
                 columns += PlaceBrickColumns(left, right, top, floors, seed);
                 AshwoodRelief.SmoothSurface(left, right, floors, ceilings);
+                int grassSurfaces = CoverAshwoodSurfaces(left, right, top, Main.maxTilesY - 10);
+                mod.Logger.Info($"Ashwood: ash-grass surfaces covered={grassSurfaces}");
             }
             mod.Logger.Info($"Ashwood: rebuilt terrain; pools={pools}, covered={covers}, "
                 + $"ashwood trees={trees}, pole placements={poleCount}, pole types={poles.Count}, "
@@ -551,7 +557,7 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
 
         private static void DecorateCaverns(int left, int right, int top, int[] floors, int seed)
         {
-            int lanterns = 0, braziers = 0, campfires = 0, drips = 0, fires = 0;
+            int chandeliers = 0, braziers = 0, campfires = 0, drips = 0, fires = 0;
             for (int x = left + 6; x < right - 6; x++)
             {
                 int ceiling = CeilingAt(x);
@@ -564,8 +570,8 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
 
                 if (WorldGen.genRand.Next(16) == 0)
                 {
-                    bool wide = WorldGen.genRand.Next(6) == 0 && SolidSupport(x + 1, ceiling);
-                    if (wide)
+                    bool placed = false;
+                    if (WorldGen.genRand.Next(3) == 0 && SolidSupport(x + 1, ceiling))
                     {
                         bool room = true;
                         for (int dx = 0; dx < 2 && room; dx++)
@@ -575,11 +581,20 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
                         if (room && TryPlaceObject(x, ceiling + 1, TileID.BrazierSuspended, 0))
                         {
                             braziers++;
-                            continue;
+                            placed = true;
                         }
                     }
-                    if (TryPlaceObject(x, ceiling + 1, TileID.HangingLanterns,
-                        WorldGen.genRand.Next(0, 6))) lanterns++;
+                    if (!placed)
+                    {
+                        bool room = true;
+                        for (int dx = -1; dx <= 1 && room; dx++)
+                            for (int dy = 1; dy <= 3; dy++)
+                                if (Main.tile[x + dx, ceiling + dy].HasTile
+                                    || Main.tile[x + dx, ceiling + dy].LiquidAmount > 0) room = false;
+                        if (room && WorldGen.InWorld(x - 1, ceiling + 1, 2)
+                            && TryPlaceObject(x, ceiling + 1, TileID.Chandeliers, 48))
+                            chandeliers++;
+                    }
                 }
 
                 if (WorldGen.genRand.Next(40) == 0 && DryAshFloor(x, floor)
@@ -609,7 +624,7 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
                 }
             }
             ModContent.GetInstance<AshwoodWorldSystem>().Mod.Logger.Info(
-                $"Ashwood: dressing; lanterns={lanterns}, braziers={braziers}, campfires={campfires}, "
+                $"Ashwood: dressing; chandeliers={chandeliers}, braziers={braziers}, campfires={campfires}, "
                 + $"lava drips={drips}, living fire={fires}");
         }
 
@@ -852,7 +867,32 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
 
         private static bool CanCarveTerrain(Tile tile)
         {
-            return CanEditTerrain(tile) || IsCarvableOre(tile);
+            if (!tile.HasTile)
+                return true;
+            if (!CanEditTerrain(tile) && !IsCarvableOre(tile))
+            {
+                ushort type = tile.TileType;
+                if (type >= TileID.Count)
+                    return false;
+                if (TileID.Sets.BasicChest[type] || Main.tileContainer[type]
+                    || type == TileID.BlueDungeonBrick || type == TileID.GreenDungeonBrick
+                    || type == TileID.PinkDungeonBrick || type == TileID.LihzahrdBrick)
+                    return false;
+                if (Main.tileFrameImportant[type] && Main.tileSolid[type])
+                    return false;
+                return true;
+            }
+            return true;
+        }
+
+        private static bool CanForceCarveDescent(Tile tile)
+        {
+            if (!tile.HasTile)
+                return true;
+            ushort type = tile.TileType;
+            return type < TileID.Count && Main.tileSolid[type]
+                && !Main.tileFrameImportant[type]
+                && !TileID.Sets.BasicChest[type] && !Main.tileContainer[type];
         }
 
         private static void RemoveUnsupportedOre(int side)
@@ -1081,6 +1121,259 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
         }
 
 
+        private sealed class LavaRiver
+        {
+            public readonly List<Point> Cells = new List<Point>();
+            public int MinX = int.MaxValue, MaxX = int.MinValue;
+            public int MinY = int.MaxValue, MaxY = int.MinValue;
+            public int CenterX => (MinX + MaxX) / 2;
+            public int Width => MaxX - MinX + 1;
+            public int Area => Cells.Count;
+        }
+
+        private struct SavedTile
+        {
+            public bool HasTile;
+            public ushort Type;
+            public short FrameX, FrameY;
+            public SlopeType Slope;
+            public bool HalfBlock, Actuated;
+            public byte TileColor;
+            public ushort WallType;
+            public byte WallColor;
+            public byte LiquidAmount;
+            public int LiquidType;
+        }
+
+        private static SavedTile CaptureTile(Tile tile)
+        {
+            return new SavedTile
+            {
+                HasTile = tile.HasTile,
+                Type = tile.TileType,
+                FrameX = tile.TileFrameX,
+                FrameY = tile.TileFrameY,
+                Slope = tile.Slope,
+                HalfBlock = tile.IsHalfBlock,
+                Actuated = tile.IsActuated,
+                TileColor = tile.TileColor,
+                WallType = tile.WallType,
+                WallColor = tile.WallColor,
+                LiquidAmount = tile.LiquidAmount,
+                LiquidType = tile.LiquidType
+            };
+        }
+
+        private static void RestoreAirCell(int x, int y, SavedTile saved)
+        {
+            Tile tile = Main.tile[x, y];
+            if (tile.HasTile)
+                return;
+
+            if (saved.HasTile)
+            {
+                tile.HasTile = true;
+                tile.TileType = saved.Type;
+                tile.TileFrameX = saved.FrameX;
+                tile.TileFrameY = saved.FrameY;
+                tile.Slope = saved.Slope;
+                tile.IsHalfBlock = saved.HalfBlock;
+                tile.IsActuated = saved.Actuated;
+                tile.TileColor = saved.TileColor;
+            }
+            if (tile.WallType == 0 && saved.WallType != 0)
+            {
+                tile.WallType = saved.WallType;
+                tile.WallColor = saved.WallColor;
+            }
+            if (!tile.HasTile && saved.LiquidAmount > 0)
+            {
+                tile.LiquidAmount = saved.LiquidAmount;
+                tile.LiquidType = saved.LiquidType;
+            }
+        }
+
+        private static List<LavaRiver> FindLavaRivers(int side)
+        {
+            int edge = Main.maxTilesX / 6;
+            int left = side == 0 ? 12 : Main.maxTilesX - edge;
+            int right = side == 0 ? edge - 1 : Main.maxTilesX - 13;
+            int top = Main.UnderworldLayer;
+            int bottom = Main.maxTilesY - 10;
+            int width = right - left + 1;
+            int height = bottom - top;
+            var rivers = new List<LavaRiver>();
+            if (width <= 0 || height <= 0)
+                return rivers;
+
+            bool[,] visited = new bool[width, height];
+            var queue = new Queue<Point>();
+            for (int sx = left; sx <= right; sx++)
+            {
+                for (int sy = top; sy < bottom; sy++)
+                {
+                    int lx = sx - left;
+                    int ly = sy - top;
+                    if (visited[lx, ly])
+                        continue;
+                    Tile start = Main.tile[sx, sy];
+                    if (start.HasTile || start.LiquidAmount <= 0 || start.LiquidType != LiquidID.Lava)
+                        continue;
+
+                    var river = new LavaRiver();
+                    visited[lx, ly] = true;
+                    queue.Enqueue(new Point(sx, sy));
+                    while (queue.Count > 0)
+                    {
+                        Point p = queue.Dequeue();
+                        river.Cells.Add(p);
+                        if (p.X < river.MinX) river.MinX = p.X;
+                        if (p.X > river.MaxX) river.MaxX = p.X;
+                        if (p.Y < river.MinY) river.MinY = p.Y;
+                        if (p.Y > river.MaxY) river.MaxY = p.Y;
+
+                        for (int d = 0; d < 4; d++)
+                        {
+                            int nx = p.X + (d == 0 ? -1 : d == 1 ? 1 : 0);
+                            int ny = p.Y + (d == 2 ? -1 : d == 3 ? 1 : 0);
+                            if (nx < left || nx > right || ny < top || ny >= bottom)
+                                continue;
+                            int nlx = nx - left, nly = ny - top;
+                            if (visited[nlx, nly])
+                                continue;
+                            Tile neighbor = Main.tile[nx, ny];
+                            if (neighbor.HasTile || neighbor.LiquidAmount <= 0
+                                || neighbor.LiquidType != LiquidID.Lava)
+                                continue;
+                            visited[nlx, nly] = true;
+                            queue.Enqueue(new Point(nx, ny));
+                        }
+                    }
+                    if (river.Area < 50 || river.Width < 12
+                        || river.MaxX <= left + 1 || river.MinX >= right - 1
+                        || river.MaxY >= Main.maxTilesY - 46)
+                        continue;
+                    rivers.Add(river);
+                }
+            }
+            return rivers;
+        }
+
+        private static void PlaceAshlands(List<LavaRiver> rivers, List<Rectangle> crater, int side)
+        {
+            if (rivers == null || rivers.Count == 0)
+                return;
+
+            Mod mod = ModContent.GetInstance<AshwoodWorldSystem>().Mod;
+            string[] paths =
+            {
+                "Content/Systems/AshwoodBiome/Structures/ashland1",
+                "Content/Systems/AshwoodBiome/Structures/ashland2",
+                "Content/Systems/AshwoodBiome/Structures/ashland3"
+            };
+            var avoid = new List<Rectangle>(crater);
+            if (crater.Count > 0)
+            {
+                Rectangle c = crater[0];
+                int columnTop = System.Math.Max(0, Main.UnderworldLayer);
+                int columnHeight = System.Math.Max(1, c.Top - columnTop);
+                avoid.Add(new Rectangle(c.X + c.Width / 2 - 48, columnTop, 96, columnHeight));
+            }
+
+            UnifiedRandom rand = WorldGen.genRand;
+            var available = new List<LavaRiver>(rivers);
+            var placed = new List<Rectangle>();
+            int placedCount = 0;
+
+            for (int n = 0; n < paths.Length; n++)
+            {
+                string path = paths[n];
+                Point16 size;
+                try
+                {
+                    size = Generator.GetStructureDimensions(path, mod);
+                }
+                catch (System.Exception e)
+                {
+                    mod.Logger.Error($"Ashwood: ashland{n + 1} structure not found: {e.Message}");
+                    continue;
+                }
+
+                int w = size.X, h = size.Y;
+                bool success = false;
+                while (available.Count > 0 && !success)
+                {
+                    int pick = rand.Next(available.Count);
+                    LavaRiver river = available[pick];
+                    available.RemoveAt(pick);
+
+                    int left = river.CenterX - w / 2;
+                    int centerBottom = -1;
+                    for (int i = 0; i < river.Cells.Count; i++)
+                    {
+                        Point p = river.Cells[i];
+                        if (p.X == river.CenterX && p.Y > centerBottom)
+                            centerBottom = p.Y;
+                    }
+                    if (centerBottom < 0)
+                        centerBottom = river.MaxY;
+                    int floorY = centerBottom + 1;
+                    int top = floorY - h + 1;
+
+                    if (left < 0 || top < 0
+                        || left + w >= Main.maxTilesX || top + h >= Main.maxTilesY)
+                        continue;
+                    if (!AshwoodWorldSystem.IsInAshwoodRegion(left, top)
+                        || !AshwoodWorldSystem.IsInAshwoodRegion(left + w - 1, top + h - 1))
+                        continue;
+                    Rectangle area = new Rectangle(left, top, w, h);
+                    bool blocked = false;
+                    for (int i = 0; i < avoid.Count; i++)
+                        if (avoid[i].Intersects(area)) { blocked = true; break; }
+                    if (blocked)
+                        continue;
+                    for (int i = 0; i < placed.Count; i++)
+                        if (placed[i].Intersects(area)) { blocked = true; break; }
+                    if (blocked)
+                        continue;
+
+                    Point16 pos = new Point16(left, top);
+                    if (!Generator.IsInBounds(path, mod, pos))
+                        continue;
+
+                    SavedTile[,] saved = new SavedTile[w, h];
+                    for (int dx = 0; dx < w; dx++)
+                        for (int dy = 0; dy < h; dy++)
+                            saved[dx, dy] = CaptureTile(Main.tile[left + dx, top + dy]);
+
+                    bool wasGenerating = WorldGen.generatingWorld;
+                    try
+                    {
+                        WorldGen.generatingWorld = true;
+                        Generator.GenerateStructure(path, pos, mod);
+                    }
+                    finally
+                    {
+                        WorldGen.generatingWorld = wasGenerating;
+                    }
+
+                    for (int dx = 0; dx < w; dx++)
+                        for (int dy = 0; dy < h; dy++)
+                            RestoreAirCell(left + dx, top + dy, saved[dx, dy]);
+
+                    placed.Add(area);
+                    placedCount++;
+                    mod.Logger.Info(
+                        $"Ashwood: ashland{n + 1} placed at {left}, {top} "
+                        + $"(lava river center x={river.CenterX}, bed y={floorY}, area={river.Area})");
+                    success = true;
+                }
+            }
+
+            if (placedCount < paths.Length)
+                mod.Logger.Warn($"Ashwood: placed {placedCount} of {paths.Length} ashland structures, no valid spot found");
+        }
+
         private const string KratirPath = "Content/Systems/AshwoodBiome/Structures/kratir";
         private const int BottomLift = 26;
         private const int KratirCount = 1;
@@ -1165,8 +1458,28 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
                         WorldGen.generatingWorld = wasGenerating;
                     }
                     placed.Add(area);
-                    PlaceAshColumn(left + w / 2, top);
-                    mod.Logger.Info($"Ashwood: kratir placed at {left}, {top}");
+                    int craterType = ModContent.TileType<CraterTile>();
+                    int craterCenterX = left + w / 2;
+                    int craterTopY = top;
+                    bool foundCrater = false;
+                    for (int dy = 0; dy < h && !foundCrater; dy++)
+                    {
+                        for (int dx = 0; dx < w; dx++)
+                        {
+                            Tile tile = Main.tile[left + dx, top + dy];
+                            if (tile.HasTile && tile.TileType == craterType
+                                && tile.TileFrameX == 0 && tile.TileFrameY == 0)
+                            {
+                                craterCenterX = left + dx + CraterTile.TileWidth / 2;
+                                craterTopY = top + dy;
+                                foundCrater = true;
+                                break;
+                            }
+                        }
+                    }
+                    PlaceAshColumn(craterCenterX, top);
+                    mod.Logger.Info($"Ashwood: kratir placed at {left}, {top} "
+                        + $"(crater center x={craterCenterX}, crater top y={craterTopY})");
                     break;
                 }
             }
@@ -1174,6 +1487,39 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
             if (placed.Count < KratirCount)
                 mod.Logger.Warn($"Ashwood: placed {placed.Count} of {KratirCount} kratir, no valid spot found");
             return placed;
+        }
+
+        private static bool ExposedToAirOrPlant(int x, int y)
+        {
+            if (!WorldGen.InWorld(x, y, 1)) return false;
+            Tile neighbor = Main.tile[x, y];
+            if (!neighbor.HasTile) return neighbor.LiquidAmount == 0;
+            ushort type = neighbor.TileType;
+            return type < TileID.Count
+                && (TileID.Sets.IsVine[type] || Main.tileCut[type]);
+        }
+
+        private static int CoverAshwoodSurfaces(int left, int right, int top, int bottom)
+        {
+            int covered = 0;
+            left = System.Math.Max(1, left);
+            right = System.Math.Min(Main.maxTilesX - 2, right);
+            top = System.Math.Max(1, top);
+            bottom = System.Math.Min(Main.maxTilesY - 2, bottom);
+            for (int x = left; x <= right; x++)
+                for (int y = top; y <= bottom; y++)
+                {
+                    Tile tile = Main.tile[x, y];
+                    if (!tile.HasTile || tile.TileType != TileID.Ash) continue;
+                    if (!ExposedToAirOrPlant(x, y - 1) && !ExposedToAirOrPlant(x, y + 1))
+                        continue;
+                    if (!AshwoodWorldSystem.IsInAshwoodRegion(x, y)) continue;
+                    tile.TileType = TileID.AshGrass;
+                    tile.TileColor = 0;
+                    WorldGen.TileFrame(x, y, resetFrame: true, noBreak: true);
+                    covered++;
+                }
+            return covered;
         }
 
         private static void PlaceAshColumn(int centerX, int craterTop)
@@ -1270,6 +1616,7 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
                 }
             }
             CarveDescent(centerX, surface, bottom, seed);
+            CoverAshwoodSurfaces(centerX - 45, centerX + 45, surface - 4, bottom);
             ModContent.GetInstance<AshwoodWorldSystem>().Mod.Logger.Info(
                 $"Ashwood: ash column from y {surface} to {bottom} at x {centerX}");
         }
@@ -1285,57 +1632,82 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
             System.Array.Fill(distance, float.MaxValue);
             System.Array.Fill(parent, -1);
             bool[] allowed = new bool[count];
-            for (int row = 0; row < rows; row++)
-                for (int col = 0; col < width; col++)
-                {
-                    bool valid = true;
-                    for (int dx = 0; dx < 2 && valid; dx++)
-                        for (int dy = 0; dy < 3; dy++)
-                        {
-                            Tile tile = Main.tile[minX + col + dx, startY + row + dy];
-                            if (!CanCarveTerrain(tile))
-                            {
-                                valid = false;
-                                break;
-                            }
-                        }
-                    allowed[row * width + col] = valid;
-                }
             var queue = new System.Collections.Generic.PriorityQueue<int, float>();
-            for (int col = 25; col <= 35; col++)
-                if (allowed[col])
-                {
-                    distance[col] = System.Math.Abs(col - 30);
-                    queue.Enqueue(col, distance[col]);
-                }
-            int finish = -1;
-            while (queue.TryDequeue(out int current, out float cost))
+
+            int FindRoute(bool allowMasonry)
             {
-                if (cost > distance[current]) continue;
-                int row = current / width, col = current % width;
-                if (row == rows - 1) { finish = current; break; }
-                for (int move = 0; move < 3; move++)
+                for (int row = 0; row < rows; row++)
+                    for (int col = 0; col < width; col++)
+                    {
+                        bool valid = true;
+                        for (int dx = 0; dx < 2 && valid; dx++)
+                            for (int dy = 0; dy < 3; dy++)
+                            {
+                                Tile tile = Main.tile[minX + col + dx, startY + row + dy];
+                                bool canCarve = CanCarveTerrain(tile)
+                                    || (allowMasonry && CanForceCarveDescent(tile));
+                                if (!canCarve)
+                                {
+                                    valid = false;
+                                    break;
+                                }
+                            }
+                        allowed[row * width + col] = valid;
+                    }
+
+                System.Array.Fill(distance, float.MaxValue);
+                System.Array.Fill(parent, -1);
+                queue.Clear();
+                for (int col = 25; col <= 35; col++)
+                    if (allowed[col])
+                    {
+                        distance[col] = System.Math.Abs(col - 30);
+                        queue.Enqueue(col, distance[col]);
+                    }
+                int found = -1;
+                while (queue.TryDequeue(out int current, out float cost))
                 {
-                    int nr = row + (move == 0 ? 1 : 0);
-                    int nc = col + (move == 1 ? -1 : move == 2 ? 1 : 0);
-                    if (nc < 0 || nc >= width || nr >= rows) continue;
-                    int next = nr * width + nc;
-                    if (!allowed[next]) continue;
-                    float target = 30f + 10f * (float)System.Math.Sin(nr / 34f)
-                        + 3f * (float)System.Math.Sin(nr / 13f);
-                    float candidate = cost + (move == 0 ? 1f : 1.45f)
-                        + System.Math.Abs(nc - target) * 0.16f;
-                    if (candidate >= distance[next]) continue;
-                    distance[next] = candidate;
-                    parent[next] = current;
-                    queue.Enqueue(next, candidate);
+                    if (cost > distance[current]) continue;
+                    int row = current / width, col = current % width;
+                    if (row == rows - 1) { found = current; break; }
+                    for (int move = 0; move < 3; move++)
+                    {
+                        int nr = row + (move == 0 ? 1 : 0);
+                        int nc = col + (move == 1 ? -1 : move == 2 ? 1 : 0);
+                        if (nc < 0 || nc >= width || nr >= rows) continue;
+                        int next = nr * width + nc;
+                        if (!allowed[next]) continue;
+                        float taper = System.Math.Clamp((rows - 1 - nr) / 45f, 0f, 1f);
+                        float target = 30f + (10f * (float)System.Math.Sin(nr / 34f)
+                            + 3f * (float)System.Math.Sin(nr / 13f)) * taper;
+                        float candidate = cost + (move == 0 ? 1f : 1.45f)
+                            + System.Math.Abs(nc - target) * 0.16f;
+                        if (candidate >= distance[next]) continue;
+                        distance[next] = candidate;
+                        parent[next] = current;
+                        queue.Enqueue(next, candidate);
+                    }
                 }
+                return found;
+            }
+
+            int finish = FindRoute(false);
+            bool forceCarve = false;
+            if (finish < 0)
+            {
+                forceCarve = true;
+                finish = FindRoute(true);
             }
             if (finish < 0)
             {
                 ModContent.GetInstance<AshwoodWorldSystem>().Mod.Logger.Warn(
                     "Ashwood: descent blocked by protected tiles; no destructive fallback used");
                 return;
+            }
+            if (forceCarve)
+            {
+                ModContent.GetInstance<AshwoodWorldSystem>().Mod.Logger.Info(
+                    "Ashwood: descent rerouted through protected brick layer");
             }
             List<Point> route = new List<Point>();
             for (int i = finish; i >= 0; i = parent[i])
@@ -1348,7 +1720,8 @@ namespace DivineRoot.Content.Systems.AshwoodBiome
                 int radius = 2 + (int)(2 * ColumnNoise(0, point.Y / 13f, seed + 17));
                 for (int x = point.X - radius; x <= point.X + radius + 1; x++)
                     for (int y = point.Y; y <= System.Math.Min(bottom, point.Y + 3); y++)
-                        if (CanCarveTerrain(Main.tile[x, y]))
+                        if (CanCarveTerrain(Main.tile[x, y])
+                            || (forceCarve && CanForceCarveDescent(Main.tile[x, y])))
                             open[x - maskLeft, y - maskTop] = true;
             }
             for (int dx = 1; dx < open.GetLength(0) - 1; dx++)

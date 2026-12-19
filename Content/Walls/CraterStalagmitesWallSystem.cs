@@ -1,3 +1,5 @@
+using System;
+using System.Reflection;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
@@ -21,6 +23,29 @@ namespace DivineRoot.Content.Walls
                 craterTexture = ModContent.Request<Texture2D>(
                     "DivineRoot/Content/Tiles/CraterTile", AssetRequestMode.ImmediateLoad);
             }
+
+            MethodInfo drawLiquid = typeof(Main).GetMethod("DrawLiquid",
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            if (drawLiquid != null)
+            {
+                MonoModHooks.Add(drawLiquid,
+                    (Action<Main, bool, int, float, bool> orig, Main self,
+                        bool bg, int waterStyle, float alpha, bool drawSinglePassLiquids) =>
+                    {
+                        try
+                        {
+                            if (!bg && drawSinglePassLiquids)
+                                DrawOverlay();
+                        }
+                        catch (Exception e)
+                        {
+                            ModLoader.GetMod("DivineRoot").Logger.Error(
+                                "CraterStalagmitesWallSystem: " + e);
+                        }
+
+                        orig(self, bg, waterStyle, alpha, drawSinglePassLiquids);
+                    });
+            }
         }
 
         public override void Unload()
@@ -29,7 +54,7 @@ namespace DivineRoot.Content.Walls
             craterTexture = null;
         }
 
-        public override void PostDrawTiles()
+        private static void DrawOverlay()
         {
             if (Main.dedServ || Main.gameMenu)
                 return;
@@ -49,21 +74,13 @@ namespace DivineRoot.Content.Walls
             int minY = System.Math.Max(0, (int)((screen.Y - zero.Y) / 16f) - CraterTile.TileHeight);
             int maxY = System.Math.Min(Main.maxTilesY, (int)((screen.Y + Main.screenHeight + zero.Y) / 16f) + 1);
 
-            Main.spriteBatch.Begin(
-                SpriteSortMode.Deferred,
-                BlendState.AlphaBlend,
-                Main.DefaultSamplerState,
-                DepthStencilState.None,
-                Main.Rasterizer,
-                null,
-                Main.GameViewMatrix.TransformationMatrix);
+            Vector2 drawOffset = zero - screen;
 
             for (int i = minX; i < maxX; i++)
             {
                 for (int j = minY; j < maxY; j++)
                 {
                     Tile tile = Main.tile[i, j];
-
 
                     if (!tile.HasTile || tile.TileType != craterType)
                         continue;
@@ -96,7 +113,7 @@ namespace DivineRoot.Content.Walls
                     Vector2 worldPosition = new Vector2(
                         i * 16f + (craterWidth - drawWidth) / 2f,
                         j * 16f + 2f + craterHeight - drawHeight);
-                    Vector2 drawPosition = worldPosition - screen;
+                    Vector2 drawPosition = worldPosition + drawOffset;
 
                     Rectangle destination = new Rectangle(
                         (int)drawPosition.X,
@@ -111,8 +128,6 @@ namespace DivineRoot.Content.Walls
                         Color.White);
                 }
             }
-
-            Main.spriteBatch.End();
         }
     }
 }
