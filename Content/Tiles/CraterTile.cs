@@ -9,13 +9,14 @@ using Terraria.GameContent.Drawing;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
+using DivineRoot.Content.Walls;
 
 namespace DivineRoot.Content.Tiles
 {
 			public class CraterTile : ModTile
 	{
-		public const int TileWidth = 83;
-		public const int TileHeight = 43;
+		public const int TileWidth = 79;
+		public const int TileHeight = 37;
 
 		private static readonly string[] LightMask = {
 			"...................................................................................",
@@ -124,6 +125,38 @@ namespace DivineRoot.Content.Tiles
 
 		public override bool CanExplode(int i, int j) {
 			return false;
+		}
+
+		public override void PlaceInWorld(int i, int j, Item item) {
+			int left = i - TileWidth / 2;
+			int top = j - (TileHeight - 1);
+			if (WorldGen.InWorld(i, j) && Main.tile[i, j].HasTile && Main.tile[i, j].TileType == Type) {
+				left = i - Main.tile[i, j].TileFrameX / 18;
+				top = j - Main.tile[i, j].TileFrameY / 18;
+			}
+			int wallType = ModContent.WallType<CraterStalagmitesWall>();
+
+			for (int x = left; x < left + TileWidth; x++) {
+				for (int y = top; y < top + TileHeight; y++) {
+					if (!WorldGen.InWorld(x, y))
+						continue;
+					if (Main.tile[x, y].WallType == 0)
+						Main.tile[x, y].WallType = (ushort)wallType;
+				}
+			}
+		}
+
+		public override void KillMultiTile(int i, int j, int frameX, int frameY) {
+			int wallType = ModContent.WallType<CraterStalagmitesWall>();
+
+			for (int x = i; x < i + TileWidth; x++) {
+				for (int y = j; y < j + TileHeight; y++) {
+					if (!WorldGen.InWorld(x, y))
+						continue;
+					if (Main.tile[x, y].WallType == wallType)
+						Main.tile[x, y].WallType = 0;
+				}
+			}
 		}
 
 		public override bool PreDraw(int i, int j, SpriteBatch spriteBatch) {
