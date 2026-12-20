@@ -150,3 +150,18 @@ SemaCollar: {
 	// DisplayName: Sema Collar
 	// Tooltip: ""
 }
+
+GroomsOath: {
+	// DisplayName: Grooms Oath
+	// Tooltip: ""
+}
+
+CraterItem: {
+	// Tooltip: ""
+	// DisplayName: Crater Item
+}
+
+RaggedPoleItem: {
+	// DisplayName: Ragged Pole Item
+	// Tooltip: ""
+}

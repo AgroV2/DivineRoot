@@ -91,8 +91,8 @@ public class GhostOfTheBride : ModNPC
 	}
 	private void FaceTarget(Vector2 target)
 	{
-		NPC.direction = target.X < NPC.Center.X ? -1 : 1;
-	}
+        NPC.direction = target.X < NPC.Center.X ? -1 : 1;
+    }
 
 	private void SpawnDustDeath()
 	{

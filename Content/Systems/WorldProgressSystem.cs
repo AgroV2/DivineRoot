@@ -11,6 +11,7 @@ namespace DivineRoot.Content.Systems
         public static bool WallScrollGiven { get; set; }
 
         public static bool DownedPrimordialDemon { get; set; }
+        public static bool DownedHidd { get; set; }
 
         public override void OnWorldLoad()
         {
@@ -27,13 +28,15 @@ namespace DivineRoot.Content.Systems
             tag["GuideSacrificed"] = GuideSacrificed;
             tag["WoFScrollGiven"] = WallScrollGiven;
             tag["DownedPrimordialDemon"] = DownedPrimordialDemon;
+            tag["DownedHidd"] = DownedHidd;
         }
 
         public override void LoadWorldData(TagCompound tag)
         {
             GuideSacrificed = tag.GetBool("GuideSacrificed");
             WallScrollGiven = tag.GetBool("WoFScrollGiven");
-            DownedPrimordialDemon = tag.GetBool("DownedPrimordialDemon") || tag.GetBool("DownedBigDemon");
+            DownedPrimordialDemon = tag.GetBool("DownedPrimordialDemon");
+            DownedPrimordialDemon = tag.GetBool("DownedHidd");
         }
 
         public override void NetSend(BinaryWriter writer)
@@ -41,6 +44,7 @@ namespace DivineRoot.Content.Systems
             writer.Write(GuideSacrificed);
             writer.Write(WallScrollGiven);
             writer.Write(DownedPrimordialDemon);
+            writer.Write(DownedHidd);
         }
 
         public override void NetReceive(BinaryReader reader)
@@ -48,6 +52,7 @@ namespace DivineRoot.Content.Systems
             GuideSacrificed = reader.ReadBoolean();
             WallScrollGiven = reader.ReadBoolean();
             DownedPrimordialDemon = reader.ReadBoolean();
+            DownedHidd = reader.ReadBoolean();
         }
 
         private static void Reset()
@@ -55,6 +60,7 @@ namespace DivineRoot.Content.Systems
             GuideSacrificed = false;
             WallScrollGiven = false;
             DownedPrimordialDemon = false;
+            DownedHidd = false;
         }
     }
 }
