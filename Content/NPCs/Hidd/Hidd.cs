@@ -8,6 +8,8 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
+using Microsoft.Build.Framework;
 
 namespace DivineRoot.Content.NPCs.Hidd
 {
@@ -23,8 +25,8 @@ namespace DivineRoot.Content.NPCs.Hidd
             NPC.height = 156;
 
             NPC.aiStyle = -1;
-            NPC.damage = 0;
-            NPC.defense = 0;
+            NPC.damage = 1;
+            NPC.defense = 1;
             NPC.lifeMax = 100_000;
             NPC.knockBackResist = 0f;
 
@@ -41,11 +43,13 @@ namespace DivineRoot.Content.NPCs.Hidd
             this.State = 0;
         }
 
-        private enum HiddState { 
+        private enum HiddState
+        {
             PH1_IDLE = 0,
-            PH1_RAM = 1,
-            PH1_PRESTOMP = 2,
-            PH1_STOMP = 3,
+            PH1_PRERAM = 1,
+            PH1_RAM = 2,
+            PH1_PRESTOMP = 3,
+            PH1_STOMP = 4,
         }
         private ref float State => ref NPC.ai[0];
         // TODO: Rename
@@ -53,7 +57,6 @@ namespace DivineRoot.Content.NPCs.Hidd
         private ref float dice => ref NPC.ai[2];
         private ref float ramDir => ref NPC.ai[3];
 
-        private Vector2 stompDir = Vector2.Zero;
         public override float SpawnChance(NPCSpawnInfo spawnInfo) => 0f;
 
         public override void OnKill()
@@ -63,21 +66,141 @@ namespace DivineRoot.Content.NPCs.Hidd
             if (Main.netMode == NetmodeID.Server)
                 NetMessage.SendData(MessageID.WorldData);
         }
-        public override void SendExtraAI(BinaryWriter writer)
-        {
-            writer.Write((double)this.stompDir.X);
-            writer.Write((double)this.stompDir.Y);
-        }
-        public override void ReceiveExtraAI(BinaryReader reader)
-        {
-            this.stompDir.X = (float)reader.ReadDouble();
-            this.stompDir.X = (float)reader.ReadDouble();
-        }
         private void FaceTarget(Vector2 target)
         {
             NPC.direction = target.X < NPC.Center.X ? -1 : 1;
         }
 
+
+        const float maxVel = 6.0f;
+
+        void PH1_IDLE(Vector2 dirToTarget, int dirX, int dirY, Player target)
+        {
+            const int maxTimer1 = 60 * 4;
+            FaceTarget(target.Center);
+            if (this.coolTimer1 <= maxTimer1)
+            {
+                float zalupa = (float)(this.coolTimer1 / maxTimer1);
+                if (this.coolTimer1 == 0)
+                {
+                    this.NPC.velocity.X += 2 * dirX;
+                }
+                else
+                {
+                    this.NPC.velocity.X += (maxVel / 120) * dirX;
+                }
+                this.coolTimer1++;
+            }
+            else
+            {
+                if (dice == 1)
+                {
+                    this.State = (int)HiddState.PH1_PRESTOMP;
+                    this.coolTimer1 = 0;
+                }
+                else if (dice == 0)
+                {
+                    this.ramDir = dirX;
+                    this.State = (int)HiddState.PH1_PRERAM;
+                    this.coolTimer1 = 0;
+                }
+                this.dice++;
+            }
+        }
+
+        const int maxRamTime = 90;
+        const int maxPreRamTime = 140;
+        const float ramSpeed = 16.0f;
+        const float preRamSpeed = 16.0f;
+
+        void PH1_PRERAM(Vector2 dirToTarget, int dirX, int dirY, Player target)
+        {
+            const float preRamDistance = (preRamSpeed * (maxRamTime - 1)) / 4;
+            this.NPC.spriteDirection = dirX * -1;
+            float targetX = this.NPC.Center.X + preRamDistance * dirX;
+            this.NPC.velocity.X = (-1 * dirX * (this.coolTimer1 / maxPreRamTime) * ramSpeed);
+            float fallibility = 0.9f;
+            if (Vector2.Distance(this.NPC.Center, target.Center) > preRamDistance * fallibility || this.coolTimer1 >= maxPreRamTime)
+            {
+                this.State = (float)HiddState.PH1_RAM;
+                this.ramDir = dirToTarget.X;
+                this.coolTimer1 = 0;
+                this.FaceTarget(target.Center);
+                return;
+            }
+            coolTimer1++;
+        }
+
+        void PH1_RAM(Vector2 dirToTarget, int dirX, int dirY, Player target)
+        {
+            const float jumpForce = 7.0f;
+            if (coolTimer1 == 0)
+            {
+                this.NPC.velocity.Y = -jumpForce;
+            }
+            if (this.coolTimer1 <= maxRamTime)
+            {
+                this.NPC.velocity.X = ramSpeed * ramDir;
+            }
+            else
+            {
+                this.State = (float)(HiddState.PH1_IDLE);
+                this.coolTimer1 = 0;
+                return;
+            }
+            this.coolTimer1++;
+        }
+
+
+        void PH1_PRESTOMP(Vector2 dirToTarget, int dirX, int dirY, Player target)
+        {
+            const int stomp = 70;
+            const float prestompJumpForce = 6;
+            const float flyDist = 16 * 12;
+            float targetRotation = this.NPC.spriteDirection == 1 ? MathF.PI / 2f : MathF.PI * 1.5f;
+            this.NPC.rotation = float.Lerp(this.NPC.rotation, targetRotation, coolTimer1 / stomp);
+            if (coolTimer1 <= stomp)
+            {
+                if (this.coolTimer1 == 0)
+                {
+                    this.NPC.velocity.Y = -prestompJumpForce * 2f;
+                }
+                else if (this.coolTimer1 > 0 && this.coolTimer1 < stomp) {
+                    float targetX = target.Center.X - this.NPC.width / 2;
+                    this.NPC.position.X = float.Lerp(this.NPC.position.X, targetX, this.coolTimer1 / stomp);
+                    float targetY = target.Center.Y - this.NPC.height / 2 - flyDist;
+                    this.NPC.position.Y = float.Lerp(this.NPC.position.Y, targetY, this.coolTimer1 / stomp);
+                }
+                else if (this.coolTimer1 == stomp)
+                {
+                    this.State = (float)HiddState.PH1_STOMP;
+                    this.coolTimer1 = 0;
+                    return;
+                }
+                this.coolTimer1++;
+            }
+        }
+
+        void PH1_STOMP(Vector2 dirToTarget, int dirX, int dirY, Player target)
+        {
+            if (this.coolTimer1 < 220)
+            {
+                const float stompSpeed = 16;
+                this.NPC.noGravity = true;
+                this.NPC.velocity.Y = stompSpeed;
+                this.NPC.velocity.X = 0;
+                Main.NewText($"STOMP:DESCENDING:VEL:{this.NPC.velocity.Y}");
+            }
+            if (this.coolTimer1 > 0 && this.NPC.collideY)
+            {
+                this.NPC.noGravity = false;
+                this.coolTimer1 = 0;
+                this.State = (float)HiddState.PH1_IDLE;
+                this.NPC.rotation = 0f;
+                return;
+            }
+            coolTimer1++;
+        }
         public override void AI()
         {
             this.NPC.target = this.NPC.FindClosestPlayer();
@@ -88,91 +211,27 @@ namespace DivineRoot.Content.NPCs.Hidd
 
             int dirX = dirToTarget.X > 0 ? 1 : -1;
             int dirY = dirToTarget.Y > 0 ? 1 : -1;
-            const int maxTimer1 = 60 * 4;
-            const float maxVel = 6.0f;
-            switch ((HiddState)this.State) {
+            switch ((HiddState)this.State)
+            {
                 case HiddState.PH1_IDLE:
-                    FaceTarget(p.Center);
                     Main.NewText($"IDLE{this.coolTimer1}");
-                    if (this.coolTimer1 <= maxTimer1)
-                    {
-                        float zalupa = (float)(this.coolTimer1 / maxTimer1);
-                        if (this.coolTimer1 == 0) {
-                            this.NPC.velocity.X += 2 * dirX;
-                        }
-                        else
-                        {
-                            this.NPC.velocity.X += (maxVel / 120) * dirX;
-                        }
-                        this.NPC.velocity.X = float.Clamp(this.NPC.velocity.X, -maxVel, maxVel);
-                        this.coolTimer1++;
-                    }
-                    else {
-                        if (dice == 1)
-                        {
-                            this.State = (int)HiddState.PH1_PRESTOMP;
-                            this.coolTimer1 = 0;
-                        }
-                        else if (dice == 0)
-                        {
-                            this.ramDir = dirX;
-                            this.State = (int)HiddState.PH1_RAM;
-                            this.coolTimer1 = 0;
-                        }
-                            this.dice++;
-                        break;
-                    }
+                    PH1_IDLE(dirToTarget, dirX, dirY, p);
+                    break;
+                case HiddState.PH1_PRERAM:
+                    Main.NewText($"IDLE{this.coolTimer1}");
+                    PH1_PRERAM(dirToTarget, dirX, dirY, p);
                     break;
                 case HiddState.PH1_RAM:
                     Main.NewText($"RAM {this.coolTimer1}");
-                    const int maxRamTime = 60;
-                    const float maxRamVel = 6.0f;
-                    if (coolTimer1 == 0) {
-                        this.NPC.velocity.Y = -maxRamVel * 1.2f;
-                    }
-                    if (this.coolTimer1 <= maxRamTime)
-                    {
-                        this.NPC.velocity.X = 2 * maxRamVel * ramDir;
-                        this.coolTimer1++;
-                    }
-                    else
-                    {
-                        this.State = (float)(HiddState.PH1_IDLE);
-                        this.coolTimer1 = 0;
-                        break;
-                    }
-                    this.NPC.velocity.X = float.Clamp(this.NPC.velocity.X, -maxVel, maxVel);
+                    PH1_RAM(dirToTarget, dirX, dirY, p);
                     break;
                 case HiddState.PH1_PRESTOMP:
-                    const int stomp = 50;
                     Main.NewText($"PRESTOMP {this.coolTimer1}");
-                    if (coolTimer1 <= stomp)
-                    {
-                        if (this.coolTimer1 == 0)
-                        {
-                            this.NPC.velocity.Y = -maxRamVel * 2f;
-                        }
-                        else if (this.coolTimer1 == stomp) { 
-                            this.State = (float)HiddState.PH1_STOMP;
-                            this.coolTimer1 = 0;
-                        }
-                        this.coolTimer1++;
-                    }
+                    PH1_PRESTOMP(dirToTarget, dirX, dirY, p);
                     break;
                 case HiddState.PH1_STOMP:
                     Main.NewText($"STOMP {this.coolTimer1}");
-                    if (this.coolTimer1 < 220)
-                    {
-                        const float stompSpeed = 20;
-                        this.NPC.velocity = dirToTarget * stompSpeed;
-                    }
-                    if (this.NPC.collideY)
-                    {
-                        this.coolTimer1 = 0;
-                        this.State = (float)HiddState.PH1_IDLE;
-                        break;
-                    }
-                    coolTimer1++;
+                    PH1_STOMP(dirToTarget, dirX, dirY, p);
                     break;
             }
             if (this.NPC.collideX)
